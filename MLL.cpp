@@ -1,4 +1,4 @@
-#include "mll.h"
+#include "MLL.h"
 
 void createMLL(MLL &L) {
     L.first = NULL;
@@ -91,4 +91,19 @@ int countChild(adrParent P) {
         C = C->next;
     }
     return n;
+}
+
+int updateKapasitas(MLL &L, int idMeja, int kapasitasBaru) {
+    adrParent P = findParent(L, idMeja);
+    if (P == NULL || P->idTempat == 0) {
+        return 1;
+    }
+    if (kapasitasBaru < 1) {
+        return 2;
+    }
+    if (P->firstChild != NULL && kapasitasBaru < P->firstChild->info.jumlah) {
+        return 3;
+    }
+    P->kapasitas = kapasitasBaru;
+    return 0;
 }
