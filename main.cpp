@@ -1,7 +1,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
-#include "mll.h"
+#include "MLL.h"
 using namespace std;
 
 const int DURASI = 30;          // lama permainan
@@ -70,7 +70,7 @@ void pelangganDatang(MLL &L, int &idBaru) {
     Pelanggan x;
     x.id = idBaru++;
     x.nama = DAFTAR_NAMA[rand() % 6];
-    x.jumlah = rand() % 4 + 1;
+    x.jumlah = rand() % 6 + 1;
     x.idMenu = rand() % 3;
     x.kesabaran = 10 + rand() % 4;
     insertLastChild(antrean, alokasiChild(x));
@@ -163,6 +163,24 @@ bool aksiLayani(MLL &L) {
     return true;
 }
 
+bool aksiUbahKapasitas(MLL &L) {
+    cout << "Nomor meja: ";
+    int no = bacaInt();
+    cout << "Kapasitas baru: ";
+    int baru = bacaInt();
+    int hasil = updateKapasitas(L, no, baru);
+    if (hasil == 0) {
+        cout << "Kapasitas Meja " << no << " diubah menjadi " << baru << ".\n";
+    } else if (hasil == 1) {
+        cout << "Meja tidak ditemukan.\n";
+    } else if (hasil == 2) {
+        cout << "Kapasitas baru harus minimal 1.\n";
+    } else {
+        cout << "Kapasitas baru lebih kecil dari jumlah pelanggan di meja itu.\n";
+    }
+    return false;   // mengatur meja tidak memakan waktu permainan
+}
+
 int main() {
     srand((unsigned) time(NULL));
 
@@ -182,6 +200,7 @@ int main() {
         cout << "\n1. Dudukkan pelanggan terdepan\n";
         cout << "2. Layani meja (sajikan + bayar)\n";
         cout << "3. Tunggu\n";
+        cout << "4. Ubah kapasitas meja\n";
         cout << "0. Berhenti\n";
         cout << "Pilih: ";
         int pilih = bacaInt();
@@ -192,6 +211,7 @@ int main() {
         if (pilih == 1) berhasil = aksiDudukkan(L);
         else if (pilih == 2) berhasil = aksiLayani(L);
         else if (pilih == 3) berhasil = true;
+        else if (pilih == 4) berhasil = aksiUbahKapasitas(L);
         else cout << "Pilihan tidak valid.\n";
 
         if (berhasil) {
