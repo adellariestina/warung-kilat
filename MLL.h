@@ -54,4 +54,11 @@ void deleteChild(adrParent P, int idPelanggan, adrChild &C);
 adrParent findParent(MLL L, int idTempat);
 int countChild(adrParent P);
 
+// Mengubah kapasitas sebuah meja. Kode hasil:
+// 0 = berhasil
+// 1 = meja tidak ditemukan (atau yang dipilih adalah antrean)
+// 2 = kapasitas baru tidak valid (kurang dari 1)
+// 3 = kapasitas baru lebih kecil dari jumlah orang yang sedang duduk di meja itu
+int updateKapasitas(MLL &L, int idMeja, int kapasitasBaru);
+
 #endif // MLL_H_INCLUDED
