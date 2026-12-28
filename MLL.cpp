@@ -1,4 +1,4 @@
-#include "MLL.h"
+#include "mll.h"
 
 void createMLL(MLL &L) {
     L.first = NULL;
@@ -93,6 +93,8 @@ int countChild(adrParent P) {
     return n;
 }
 
+// 0 = berhasil, 1 = meja tidak ada, 2 = kapasitas < 1,
+// 3 = lebih kecil dari jumlah pelanggan yang duduk
 int updateKapasitas(MLL &L, int idMeja, int kapasitasBaru) {
     adrParent P = findParent(L, idMeja);
     if (P == NULL || P->idTempat == 0) {

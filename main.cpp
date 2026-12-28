@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <ctime>
 #include "MLL.h"
+#include "Stack.h"
 using namespace std;
 
 const int DURASI = 30;          // lama permainan
@@ -54,6 +55,13 @@ void kurangiKesabaran(MLL &L) {
 // ===== SUBPROGRAM 3: hitung pendapatan (harga + tip dari sisa kesabaran) =====
 int hitungPendapatan(int harga, int sisaKesabaran) {
     return harga + sisaKesabaran * 500;
+}
+
+// ===== SUBPROGRAM 4: tingkat kepuasan dari sisa kesabaran =====
+string teksKepuasan(int sisaKesabaran) {
+    if (sisaKesabaran >= 7) return "Sangat Puas";
+    if (sisaKesabaran >= 4) return "Puas";
+    return "Kurang Puas";
 }
 
 // ===== Pelanggan datang: masuk ke akhir antrean =====
@@ -143,7 +151,7 @@ bool aksiDudukkan(MLL &L) {
     return true;
 }
 
-bool aksiLayani(MLL &L) {
+bool aksiLayani(MLL &L, Stack &riwayat) {
     cout << "Nomor meja: ";
     adrParent meja = findParent(L, bacaInt());
     if (meja == NULL || meja->idTempat == 0 || meja->firstChild == NULL) {
@@ -155,7 +163,15 @@ bool aksiLayani(MLL &L) {
     int bayar = hitungPendapatan(harga, C->info.kesabaran);
     L.pendapatan += bayar;
     L.dilayani++;
-    cout << C->info.nama << " puas dan membayar Rp" << bayar << ".\n";
+    cout << C->info.nama << " (" << teksKepuasan(C->info.kesabaran)
+         << ") membayar Rp" << bayar << ".\n";
+    Transaksi t;                    // catat ke riwayat (push)
+    t.idPelanggan = C->info.id;
+    t.nama = C->info.nama;
+    t.idMeja = meja->idTempat;
+    t.bayar = bayar;
+    t.sisaKesabaran = C->info.kesabaran;
+    push(riwayat, t);
     adrChild hapus;
     deleteChild(meja, C->info.id, hapus);
     delete hapus;
@@ -181,6 +197,39 @@ bool aksiUbahKapasitas(MLL &L) {
     return false;   // mengatur meja tidak memakan waktu permainan
 }
 
+// Lihat riwayat dari yang terbaru (traversal stack dari top)
+bool aksiLihatRiwayat(Stack riwayat) {
+    if (isEmptyStack(riwayat)) {
+        cout << "Riwayat transaksi masih kosong.\n";
+        return false;
+    }
+    cout << "\n--- Riwayat Transaksi (terbaru di atas) ---\n";
+    adrStack P = riwayat.top;
+    int no = 1;
+    while (P != NULL) {
+        cout << no << ". " << P->info.nama << " | Meja " << P->info.idMeja
+             << " | Rp" << P->info.bayar << " | "
+             << teksKepuasan(P->info.sisaKesabaran) << "\n";
+        P = P->next;
+        no++;
+    }
+    return false;   // melihat riwayat tidak memakan waktu
+}
+
+// Refund transaksi terakhir (pop stack), pendapatan dikembalikan
+bool aksiRefund(MLL &L, Stack &riwayat) {
+    if (isEmptyStack(riwayat)) {
+        cout << "Tidak ada transaksi untuk di-refund.\n";
+        return false;
+    }
+    Transaksi t;
+    pop(riwayat, t);
+    L.pendapatan -= t.bayar;
+    L.dilayani--;
+    cout << "Transaksi " << t.nama << " (Rp" << t.bayar << ") di-refund.\n";
+    return false;   // tidak memakan waktu
+}
+
 int main() {
     srand((unsigned) time(NULL));
 
@@ -193,6 +242,9 @@ int main() {
         insertLastParent(L, alokasiParent(i + 1, kapasitas[i]));
     }
 
+    Stack riwayat;
+    createStack(riwayat);
+
     int idBaru = 1;
     int waktu = 1;
     while (waktu <= DURASI) {
@@ -201,6 +253,8 @@ int main() {
         cout << "2. Layani meja (sajikan + bayar)\n";
         cout << "3. Tunggu\n";
         cout << "4. Ubah kapasitas meja\n";
+        cout << "5. Lihat riwayat transaksi\n";
+        cout << "6. Refund transaksi terakhir\n";
         cout << "0. Berhenti\n";
         cout << "Pilih: ";
         int pilih = bacaInt();
@@ -209,9 +263,11 @@ int main() {
         }
         bool berhasil = false;
         if (pilih == 1) berhasil = aksiDudukkan(L);
-        else if (pilih == 2) berhasil = aksiLayani(L);
+        else if (pilih == 2) berhasil = aksiLayani(L, riwayat);
         else if (pilih == 3) berhasil = true;
         else if (pilih == 4) berhasil = aksiUbahKapasitas(L);
+        else if (pilih == 5) berhasil = aksiLihatRiwayat(riwayat);
+        else if (pilih == 6) berhasil = aksiRefund(L, riwayat);
         else cout << "Pilihan tidak valid.\n";
 
         if (berhasil) {
